@@ -169,6 +169,9 @@ dialog.lb button.x{position:absolute;top:6px;right:6px;width:44px;height:44px;bo
 .card li b s{font-size:.72em;opacity:.6;margin-right:4px;font-weight:400}
 .sale-tag{display:inline-block;font-style:normal!important;margin-top:14px;background:#B3222C;color:#fff;font-family:var(--label,Jost,sans-serif);font-weight:700;font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:9px 16px}
 .sale-tag span{font-weight:500;opacity:.85}
+.tag b s,.fprice b s{font-size:.6em;opacity:.6;margin-right:4px;font-weight:400}
+.cb-stats b s{font-size:.6em;opacity:.6;margin-right:4px;font-weight:400}
+.bx small s{opacity:.65;margin-right:3px}
 .card a.ask{margin-top:auto;align-self:center;font:600 10px/1 var(--label);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--ink);padding:14px 0 4px;min-height:32px}
 .card a.ask:hover{color:var(--red);border-color:var(--red)}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);font-style:italic;padding:48px 0;background:var(--white);margin:0}
@@ -1222,7 +1225,7 @@ body.menu-open{overflow:hidden}
         <span class="cb-no label">Nueva temporada 2026 · 11 colecciones</span>
         <span class="cb-h">Colecciones</span>
         <span class="cb-sub">Árboles vestidos, listos para tu casa</span>
-        <span class="cb-stats"><span>Venta desde <b>$46,000</b></span><span>Renta desde <b>$25,000</b></span></span>
+        <span class="cb-stats"><span>Venta desde <b><s>$46,000</s> $36,800</b></span><span>Renta desde <b><s>$25,000</s> $20,000</b></span></span>
         <span class="cb-note label">Todas incluyen bajo árbol y adornos abajo</span>
         <span class="cb-btn">Ver todas las colecciones <i aria-hidden="true">→</i></span>
       </span>
@@ -1328,7 +1331,7 @@ const WA = "https://wa.me/525569695206";
 const IMG = "https://robertagarciabook.my.canva.site/lucypereadecor-catalogo/_assets/media/";
 const WAICON = '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3Z"/></svg>';
 const fmt = n => "$" + n.toLocaleString("es-MX");
-const OFF = 20; // % de descuento en el catálogo (0 = sin descuento). No aplica en instalación.
+const OFF = 20; // % de descuento (se cambia en build.py; 0 = sin descuento). No aplica en instalación.
 const sp = n => Math.round(n * (100 - OFF) / 100);
 const pr = n => OFF ? `<s>${fmt(n)}</s> ${fmt(sp(n))}` : fmt(n);
 const prt = n => fmt(OFF ? sp(n) : n);
@@ -1347,7 +1350,7 @@ document.getElementById("feat").innerHTML = DATA.collections.filter(c => c.new).
   <a class="fcard" href="#${slug(c.name)}">
     <span class="fimg"><img src="${src(c.img)}" alt="Colección ${esc(c.name)}"><span class="fnew">Nuevo<b>2026</b></span></span>
     <span class="fname">${esc(c.name)}</span>
-    <span class="fprice">Venta aprox. <b>${fmt(c.sale)}</b>${c.rent ? ` · Renta <b>${fmt(c.rent)}</b>` : ""}</span>
+    <span class="fprice">Venta aprox. <b>${pr(c.sale)}</b>${c.rent ? ` · Renta <b>${pr(c.rent)}</b>` : ""}</span>
   </a>`).join("");
 
 // Table of contents
@@ -1368,9 +1371,9 @@ document.getElementById("cols").innerHTML = DATA.collections.map((c, k) => `
       <figure class="ph frame rv">${c.new ? '<span class="sticker" aria-hidden="true">Nuevo<b>2026</b></span>' : ""}<img loading="lazy" src="${src(c.img)}" alt="Árbol decorado de la colección ${esc(c.name)}"><figcaption>${esc(c.name)}, tal como está en exhibición</figcaption></figure>
       <div class="info">
         <div class="prices">
-          <div class="tag"><b>${fmt(c.sale)}</b><span class="label">Venta aprox.</span><i class="inc">${esc(c.saleInc)}</i></div>
-          ${c.extra ? `<div class="tag"><b>${fmt(c.extra[1])}</b><span class="label">${esc(c.extra[0])}</span><i class="inc">${esc(c.extra[2])}</i></div>` : ""}
-          ${c.rent ? `<div class="tag"><b>${fmt(c.rent)}</b><span class="label">Renta aprox.</span><i class="inc">${esc(c.rentInc)}</i></div>` : `<div class="tag off"><b>Solo venta</b><span class="label">Renta</span></div>`}
+          <div class="tag"><b>${pr(c.sale)}</b><span class="label">Venta aprox.</span><i class="inc">${esc(c.saleInc)}</i></div>
+          ${c.extra ? `<div class="tag"><b>${pr(c.extra[1])}</b><span class="label">${esc(c.extra[0])}</span><i class="inc">${esc(c.extra[2])}</i></div>` : ""}
+          ${c.rent ? `<div class="tag"><b>${pr(c.rent)}</b><span class="label">Renta aprox.</span><i class="inc">${esc(c.rentInc)}</i></div>` : `<div class="tag off"><b>Solo venta</b><span class="label">Renta</span></div>`}
         </div>
         <p class="incl-all">Incluye bajo árbol y adornos abajo.</p>${c.note ? `<p class="note">${esc(c.note)}</p>` : ""}
       </div>
