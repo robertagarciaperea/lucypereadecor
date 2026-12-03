@@ -166,6 +166,9 @@ dialog.lb button.x{position:absolute;top:6px;right:6px;width:44px;height:44px;bo
 .card li{display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:14px;color:var(--muted);text-align:center;flex-wrap:wrap}
 .card li b{font-family:var(--display);color:var(--red);font-weight:500;font-size:19px;white-space:nowrap}
 .card li i{font-style:italic}
+.card li b s{font-size:.72em;opacity:.6;margin-right:4px;font-weight:400}
+.sale-tag{display:inline-block;font-style:normal!important;margin-top:14px;background:#B3222C;color:#fff;font-family:var(--label,Jost,sans-serif);font-weight:700;font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:9px 16px}
+.sale-tag span{font-weight:500;opacity:.85}
 .card a.ask{margin-top:auto;align-self:center;font:600 10px/1 var(--label);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--ink);padding:14px 0 4px;min-height:32px}
 .card a.ask:hover{color:var(--red);border-color:var(--red)}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);font-style:italic;padding:48px 0;background:var(--white);margin:0}
@@ -1215,6 +1218,7 @@ __MENU__
         <div class="opener">
         <h2>Catálogo <em>piezas sueltas para tu propio estilo</em></h2>
         <p>Precios por pieza en pesos mexicanos. Toca <em>Pedir</em> en cualquier producto para preguntar por WhatsApp.</p>
+        <p class="sale-tag">20% de descuento en todo el catálogo <span>· no aplica en instalación</span></p>
       </div>
       <div class="tools">
         <p class="swipe-hint tabs-hint"><span>Desliza</span></p><div class="tabs" role="tablist" aria-label="Categorías" id="tabs"></div>
@@ -1288,6 +1292,10 @@ const WA = "__WABASE__";
 const IMG = "__IMGBASE__";
 const WAICON = '__WAICON__';
 const fmt = n => "$" + n.toLocaleString("es-MX");
+const OFF = 20; // % de descuento en el catálogo (0 = sin descuento). No aplica en instalación.
+const sp = n => Math.round(n * (100 - OFF) / 100);
+const pr = n => OFF ? `<s>${fmt(n)}</s> ${fmt(sp(n))}` : fmt(n);
+const prt = n => fmt(OFF ? sp(n) : n);
 const wa = t => WA + "?text=" + encodeURIComponent(t);
 document.querySelectorAll("[data-wa]").forEach(a => a.href = wa(a.dataset.wa));
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1389,12 +1397,12 @@ const grid = document.getElementById("grid"), q = document.getElementById("q"), 
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 let shown = [];
 function card(p, i){
-  const rows = p.s.map(([size, price]) => `<li><i>${esc(size)}</i>${price == null ? "" : `<b>${fmt(price)}</b>`}</li>`).join("");
+  const rows = p.s.map(([size, price]) => `<li><i>${esc(size)}</i>${price == null ? "" : `<b>${pr(price)}</b>`}</li>`).join("");
   const name = esc(p.n).replace(/(\S+)$/, '<span class="hi">$1</span>');
   return `<article class="card rv${p.so ? " sold" : ""}" data-i="${i}">
     <div class="img" role="button" tabindex="0" aria-label="Ver ${esc(p.n)} en grande">${p.so ? '<span class="soldout">Sold out</span>' : ""}${p.g ? `<span class="grp" role="img" aria-label="${esc(p.n)}" style="aspect-ratio:${p.ar}">${p.g.map(([f,l,tp,w]) => `<img loading="lazy" src="${IMG + f}" alt="" style="left:${l}%;top:${tp}%;width:${w}%">`).join("")}</span>` : `<img loading="lazy" src="${src(p.i)}" alt="${esc(p.n)}" onerror="this.style.visibility='hidden'">`}</div>
     <h3>${name}</h3><ul>${rows}</ul>
-    <a class="ask" target="_blank" rel="noopener" href="${wa("Hola, me interesa: " + p.n + " (" + p.s.map(x => x[0] + (x[1] == null ? "" : " " + fmt(x[1]))).join(", ") + ").")}">Pedir</a>
+    <a class="ask" target="_blank" rel="noopener" href="${wa("Hola, me interesa: " + p.n + " (" + p.s.map(x => x[0] + (x[1] == null ? "" : " " + prt(x[1]))).join(", ") + ")" + (OFF ? " con " + OFF + "% de descuento" : "") + ".")}">Pedir</a>
   </article>`;
 }
 function titleTile(label, n){
@@ -1427,8 +1435,8 @@ function openCard(el){
   const img = document.getElementById("clbimg");
   img.src = p.g ? IMG + p.g[0][0] : src(p.i); img.alt = p.n;
   document.getElementById("clbcap").textContent = p.n;
-  document.getElementById("clbsub").textContent = p.s.map(x => x[0] + (x[1] == null ? "" : " · " + fmt(x[1]))).join("   ");
-  document.getElementById("clbask").href = wa("Hola, me interesa: " + p.n + " (" + p.s.map(x => x[0] + (x[1] == null ? "" : " " + fmt(x[1]))).join(", ") + ").");
+  document.getElementById("clbsub").textContent = p.s.map(x => x[0] + (x[1] == null ? "" : " · " + prt(x[1]))).join("   ") + (OFF ? "   (" + OFF + "% de descuento)" : "");
+  document.getElementById("clbask").href = wa("Hola, me interesa: " + p.n + " (" + p.s.map(x => x[0] + (x[1] == null ? "" : " " + prt(x[1]))).join(", ") + ")" + (OFF ? " con " + OFF + "% de descuento" : "") + ".");
   clb.showModal();
 }
 grid.addEventListener("click", e => { const im = e.target.closest(".img"); if (im) openCard(im); });
