@@ -1,0 +1,13 @@
+name: b
+on: push
+permissions: {contents: write}
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p tmpimg
+          curl -sfL -o tmpimg/5ad02abe1e4118634ee111b483805eac.png "https://robertagarciabook.my.canva.site/lucypereadecor-catalogo/_assets/media/5ad02abe1e4118634ee111b483805eac.png"
+          git config user.name bot; git config user.email bot@x
+          git add tmpimg; git commit -m "img lista"; git push
